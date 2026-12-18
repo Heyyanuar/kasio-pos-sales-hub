@@ -1,0 +1,142 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --kasio-blue-950: #0b1528;
+    --kasio-blue-900: #0f2557;
+    --kasio-blue-700: #1d4ed8;
+    --kasio-blue-600: #2563eb;
+    --kasio-blue-500: #3b82f6;
+    --kasio-blue-50: #eff6ff;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+
+  body {
+    background-color: #f4f7fb;
+    color: #0f172a;
+    margin: 0;
+  }
+}
+
+/* Modern Web Guidance: native <dialog> scroll containment & backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+  margin: auto;
+  max-height: 90dvh;
+  max-width: min(94vw, 680px);
+  width: 100%;
+  border: none;
+  border-radius: 1rem;
+  padding: 0;
+  background: transparent;
+  box-shadow: 0 25px 50px -12px rgba(11, 21, 40, 0.35);
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+  background: rgba(11, 21, 40, 0.52);
+  backdrop-filter: blur(4px);
+}
+
+/* Modern Web Guidance: responsive accessible table with sticky headers & container query */
+.table-wrapper {
+  overflow: auto;
+  max-inline-size: 100%;
+  max-block-size: min(640px, 72vh);
+  container-type: inline-size;
+  border-radius: 0.75rem;
+}
+
+.kasio-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.kasio-table thead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 2;
+}
+
+.kasio-table tbody th {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: #ffffff;
+  text-align: left;
+}
+
+.kasio-table tbody tr:hover th,
+.kasio-table tbody tr:hover td {
+  background-color: #f8fbff;
+}
+
+@container (width < 680px) {
+  .kasio-table,
+  .kasio-table thead,
+  .kasio-table tbody,
+  .kasio-table tr,
+  .kasio-table th,
+  .kasio-table td {
+    display: block;
+  }
+
+  .kasio-table thead {
+    display: none;
+  }
+
+  .kasio-table tr {
+    margin-block-end: 0.875rem;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.75rem;
+    background: #ffffff;
+    overflow: hidden;
+  }
+
+  .kasio-table tbody th {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 2;
+    background: #eff6ff;
+    border-bottom: 1px solid #dbeafe;
+    padding: 0.75rem 1rem;
+  }
+
+  .kasio-table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.55rem 1rem;
+    border-bottom: 1px solid #f1f5f9;
+  }
+
+  .kasio-table td::before {
+    content: attr(data-label);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
