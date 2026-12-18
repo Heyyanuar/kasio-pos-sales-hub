@@ -57,7 +57,7 @@ export function AddLeadModal({
       leadScore: calculateScore({ whatsapp, email, instagram, rating: 4.5, reviewCount: 25 }),
       stage: 'new',
       estimatedMrr: defaultMrr,
-      assignedTo: 'tm-2',
+      assignedTo: 'tm-admin',
       nextFollowUp: today,
       notes: notes.trim(),
       activities: [],

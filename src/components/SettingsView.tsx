@@ -106,7 +106,7 @@ export function SettingsView({
           className="inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 hover:bg-rose-100 cursor-pointer"
         >
           <RotateCcw className="h-4 w-4" />
-          Reset Data Demo
+          Kosongkan Semua Leads
         </button>
       </div>
 
@@ -120,7 +120,7 @@ export function SettingsView({
           <h3 className="text-base font-bold text-slate-900">Konfigurasi Live Crawler API</h3>
         </div>
         <p className="text-xs text-slate-500">
-          Kosongkan jika ingin tetap memakai <strong>Smart Demo Crawler</strong>. Isi salah satu API Key di bawah (atau simpan sebagai Cloudflare Worker Secret) untuk mengaktifkan crawling data real-time.
+          Masukkan salah satu API Key di bawah (atau simpan sebagai Cloudflare Worker Secret) untuk mengaktifkan crawling data real-time dari Google Maps, Instagram, dan Direktori Kuliner.
         </p>
 
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">

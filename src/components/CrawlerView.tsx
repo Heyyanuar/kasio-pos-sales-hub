@@ -80,11 +80,8 @@ export function CrawlerView({
       setSelectedIds(nonDupIds);
 
       setStatusMsg({
-        type: 'info',
-        text:
-          data.mode === 'demo'
-            ? `Ditemukan ${data.results.length} leads (Mode Smart Demo). Isi Google Places / Serper API Key di Pengaturan untuk live crawling.`
-            : `Live Crawling (${data.mode}) berhasil menemukan ${data.results.length} leads!`,
+        type: 'success',
+        text: `Live Crawling (${data.mode}) berhasil menemukan ${data.results.length} leads!`,
       });
     } catch {
       setStatusMsg({
@@ -126,7 +123,7 @@ export function CrawlerView({
       leadScore: r.leadScore,
       stage: 'new',
       estimatedMrr: settings.defaultMrr,
-      assignedTo: 'tm-2', // Auto-assign ke Tim 2 Outreach
+      assignedTo: 'tm-admin',
       nextFollowUp: today,
       notes: r.hasPosHint ? `Catatan Crawler: ${r.hasPosHint}` : `Hasil crawling ${r.source} (${query} - ${city})`,
       activities: [
@@ -196,7 +193,7 @@ export function CrawlerView({
           leadScore: calculateScore({ whatsapp, email, instagram, rating: 4.5, reviewCount: 20 }),
           stage: 'new',
           estimatedMrr: settings.defaultMrr,
-          assignedTo: 'tm-2',
+          assignedTo: 'tm-admin',
           nextFollowUp: today,
           notes: 'Diimpor dari file CSV.',
           activities: [],

@@ -100,72 +100,6 @@ async function enrichFromWebsite(url: string): Promise<{
   }
 }
 
-function generateSmartDemoLeads(
-  query: string,
-  city: string,
-  source: 'google_maps' | 'instagram' | 'delivery_dir',
-): CrawledLead[] {
-  const cleanCity = city.trim() || 'Jakarta Selatan';
-  const cleanQuery = query.trim() || 'Coffee Shop';
-  const citySlug = cleanCity.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-  const prefixes = [
-    { name: 'Kopi Ruas', cat: 'Coffee Shop', street: 'Jl. Kemang Raya No. 42', hint: 'Kasir manual / buku nota' },
-    { name: 'Dapur Nusantara', cat: 'Restoran', street: 'Jl. Merdeka Barat No. 18', hint: 'Belum terintegrasi QR Order' },
-    { name: 'Bakehouse & Co', cat: 'Bakery & Pastry', street: 'Jl. Diponegoro No. 77', hint: '2 cabang, butuh laporan stok' },
-    { name: 'Kedai Senja', cat: 'Cafe & Eatery', street: 'Jl. Sudirman No. 105', hint: 'Ramai saat weekend' },
-    { name: 'Bistro Pelita', cat: 'Restoran Keluarga', street: 'Jl. Ahmad Yani No. 29', hint: 'Ingin pisah printer dapur' },
-    { name: 'Roastery Titik Temu', cat: 'Coffee Shop', street: 'Jl. Pahlawan No. 63', hint: 'Aktif GoFood & GrabFood' },
-    { name: 'Warung Sambal Juara', cat: 'UMKM Kuliner', street: 'Jl. Veteran No. 14', hint: 'Order online tinggi' },
-    { name: 'Sore Artisan Tea & Gelato', cat: 'Dessert Cafe', street: 'Jl. Asia Afrika No. 88', hint: 'Baru buka 3 bulan lalu' },
-  ];
-
-  return prefixes.map((item, idx) => {
-    const slug = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
-    const phoneNum = `0812${String(3410 + idx * 137).padStart(4, '0')}${String(5200 + idx * 89).padStart(4, '0')}`;
-    const whatsapp = normalizePhoneToWa(phoneNum);
-    const hasEmail = idx % 3 !== 2;
-    const email = hasEmail ? `halo@${slug}${citySlug.slice(0, 3)}.id` : '';
-    const instagram = `@${slug}.${citySlug.slice(0, 4)}`;
-    const website = idx % 2 === 0 ? `https://${slug}.id` : '';
-    const rating = Number((4.3 + (idx % 6) * 0.1).toFixed(1));
-    const reviewCount = 48 + idx * 67;
-    const category =
-      cleanQuery.toLowerCase().includes('resto') || cleanQuery.toLowerCase().includes('warung')
-        ? item.cat
-        : idx % 2 === 0
-          ? cleanQuery.charAt(0).toUpperCase() + cleanQuery.slice(1)
-          : item.cat;
-
-    const leadScore = calculateLeadScore({
-      whatsapp,
-      email,
-      instagram,
-      website,
-      rating,
-      reviewCount,
-    });
-
-    return {
-      id: `crawl-${Date.now()}-${idx}`,
-      businessName: `${item.name} ${cleanCity.split(' ')[0]}`,
-      category,
-      city: cleanCity,
-      address: `${item.street}, ${cleanCity}`,
-      phone: phoneNum,
-      whatsapp,
-      email,
-      instagram,
-      website,
-      source,
-      rating,
-      reviewCount,
-      leadScore,
-      hasPosHint: item.hint,
-    };
-  });
-}
-
 function jsonResponse(data: unknown, status = 200): Response {
   return new Response(JSON.stringify(data), {
     status,
@@ -406,14 +340,15 @@ export default {
           return jsonResponse({ ok: true, mode: 'live_serper_search', results });
         }
 
-        // 3) Smart Demo Mode (no API keys configured yet)
-        const demoResults = generateSmartDemoLeads(query, city, source);
-        return jsonResponse({
-          ok: true,
-          mode: 'demo',
-          message: 'Menampilkan hasil Smart Demo Crawler. Masukkan Google Places / Serper API Key di menu Pengaturan untuk live crawling.',
-          results: demoResults,
-        });
+        // 3) No API keys configured
+        return jsonResponse(
+          {
+            ok: false,
+            error:
+              'API Key Crawler belum diisi. Masukkan Google Places API Key atau Serper.dev API Key di menu Tim & Pengaturan (atau Cloudflare Worker Secrets) untuk mulai crawling data asli.',
+          },
+          400,
+        );
       } catch (err) {
         return jsonResponse(
           { ok: false, error: err instanceof Error ? err.message : 'Terjadi kesalahan saat crawling.' },

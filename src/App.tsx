@@ -25,10 +25,10 @@ import { LeadDetailModal } from './components/LeadDetailModal';
 import { AddLeadModal } from './components/AddLeadModal';
 
 const STORAGE_KEYS = {
-  leads: 'kasio_sales_leads_v1',
-  team: 'kasio_sales_team_v1',
-  templates: 'kasio_sales_templates_v1',
-  settings: 'kasio_sales_settings_v1',
+  leads: 'kasio_sales_leads_v2',
+  team: 'kasio_sales_team_v2',
+  templates: 'kasio_sales_templates_v2',
+  settings: 'kasio_sales_settings_v2',
 };
 
 const DEFAULT_SETTINGS: AppSettings = {
@@ -115,10 +115,7 @@ export function App() {
   };
 
   const handleResetDemo = () => {
-    setLeads(SEED_LEADS);
-    setTeam(SEED_TEAM);
-    setTemplates(SEED_TEMPLATES);
-    setSettings(DEFAULT_SETTINGS);
+    setLeads([]);
   };
 
   const navItems: Array<{
@@ -266,11 +263,17 @@ export function App() {
 
           <div className="flex items-center gap-3">
             <div className="hidden sm:flex items-center gap-2 rounded-full bg-blue-50 border border-blue-100 px-3 py-1">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+              <span
+                className={`h-2 w-2 rounded-full ${
+                  settings.googlePlacesApiKey || settings.serperApiKey
+                    ? 'bg-emerald-500'
+                    : 'bg-amber-500'
+                }`}
+              />
               <span className="text-xs font-semibold text-blue-900">
                 {settings.googlePlacesApiKey || settings.serperApiKey
                   ? 'Live Crawler Aktif'
-                  : 'Mode Smart Demo'}
+                  : 'Isi API Key di Pengaturan'}
               </span>
             </div>
             <div className="flex items-center gap-2">
