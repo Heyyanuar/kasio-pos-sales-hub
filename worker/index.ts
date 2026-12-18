@@ -274,10 +274,11 @@ async function fetchSerperWebPaginated(
   source: 'instagram' | 'delivery_dir',
   targetLimit: number,
 ): Promise<{ ok: true; results: CrawledLead[] } | { ok: false; error: string }> {
+  // Hindari operator `site:` karena diblokir oleh akun gratis Serper.dev
   const queries =
     source === 'instagram'
-      ? [`site:instagram.com ${query} ${city}`, `site:tiktok.com ${query} ${city}`]
-      : [`site:gofood.co.id ${query} ${city}`, `site:pergikuliner.com ${query} ${city}`];
+      ? [`${query} ${city} instagram`, `${query} ${city} tiktok`]
+      : [`${query} ${city} gofood`, `${query} ${city} pergikuliner`];
 
   const seenLinks = new Set<string>();
   const collected: CrawledLead[] = [];
