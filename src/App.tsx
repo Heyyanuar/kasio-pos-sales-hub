@@ -4,10 +4,12 @@ import {
   Database,
   Kanban,
   LayoutDashboard,
+  Lock,
   Menu,
   Radar,
   Send,
   Settings,
+  ShieldCheck,
   Sparkles,
   X,
 } from 'lucide-react';
@@ -63,6 +65,82 @@ export function App() {
 
   const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null);
   const [addModalOpen, setAddModalOpen] = useState(false);
+
+  // Server security status (Cloudflare Worker Secrets)
+  const [serverStatus, setServerStatus] = useState({
+    checked: false,
+    protected: false,
+    hasServerSerperKey: false,
+    hasServerGoogleKey: false,
+  });
+  const [accessCode, setAccessCode] = useState<string>(
+    () => sessionStorage.getItem('kasio_access_code') || '',
+  );
+  const [unlocked, setUnlocked] = useState(false);
+  const [pinInput, setPinInput] = useState('');
+  const [pinError, setPinError] = useState('');
+  const [verifyingPin, setVerifyingPin] = useState(false);
+
+  useEffect(() => {
+    fetch('/api/auth/status')
+      .then((r) => r.json())
+      .then(async (data: { protected?: boolean; hasServerSerperKey?: boolean; hasServerGoogleKey?: boolean }) => {
+        const isProtected = Boolean(data.protected);
+        setServerStatus({
+          checked: true,
+          protected: isProtected,
+          hasServerSerperKey: Boolean(data.hasServerSerperKey),
+          hasServerGoogleKey: Boolean(data.hasServerGoogleKey),
+        });
+        if (!isProtected) {
+          setUnlocked(true);
+          return;
+        }
+        const saved = sessionStorage.getItem('kasio_access_code') || '';
+        if (saved) {
+          const vRes = await fetch('/api/auth/verify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ accessCode: saved }),
+          });
+          if (vRes.ok) {
+            setAccessCode(saved);
+            setUnlocked(true);
+          } else {
+            sessionStorage.removeItem('kasio_access_code');
+          }
+        }
+      })
+      .catch(() => {
+        setServerStatus({ checked: true, protected: false, hasServerSerperKey: false, hasServerGoogleKey: false });
+        setUnlocked(true);
+      });
+  }, []);
+
+  const handleVerifyPin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setVerifyingPin(true);
+    setPinError('');
+    try {
+      const res = await fetch('/api/auth/verify', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accessCode: pinInput.trim() }),
+      });
+      if (res.ok) {
+        const clean = pinInput.trim();
+        sessionStorage.setItem('kasio_access_code', clean);
+        setAccessCode(clean);
+        setUnlocked(true);
+      } else {
+        setPinError('Kode akses salah. Hubungi Admin Kasio POS.');
+      }
+    } catch {
+      setPinError('Gagal memverifikasi kode akses.');
+    } finally {
+      setVerifyingPin(false);
+    }
+  };
 
   useEffect(() => {
     localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(leads));
@@ -156,6 +234,63 @@ export function App() {
     setActiveTab(tab);
     setMobileMenuOpen(false);
   };
+
+  if (serverStatus.checked && serverStatus.protected && !unlocked) {
+    return (
+      <div className="min-h-dvh flex items-center justify-center bg-gradient-to-br from-[#0B1528] via-[#0F2557] to-[#1D4ED8] p-4">
+        <form
+          onSubmit={handleVerifyPin}
+          className="w-full max-w-sm rounded-2xl bg-white p-7 shadow-2xl space-y-5"
+        >
+          <div className="flex items-center gap-3">
+            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-600 text-white shadow-md shadow-blue-600/30">
+              <Lock className="h-5 w-5" />
+            </div>
+            <div>
+              <h1 className="text-lg font-extrabold text-slate-900">Kasio POS Sales Hub</h1>
+              <p className="text-xs text-slate-500">Akses Khusus Tim Internal</p>
+            </div>
+          </div>
+
+          <div>
+            <label htmlFor="team-access-code" className="block text-xs font-semibold text-slate-700 mb-1.5">
+              Kode Akses Tim
+            </label>
+            <input
+              id="team-access-code"
+              type="password"
+              required
+              autoFocus
+              value={pinInput}
+              onChange={(e) => setPinInput(e.target.value)}
+              placeholder="Masukkan kode akses..."
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500/20"
+            />
+            {pinError && <p className="mt-2 text-xs font-semibold text-rose-600">{pinError}</p>}
+          </div>
+
+          <button
+            type="submit"
+            disabled={verifyingPin}
+            className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-bold text-white hover:bg-blue-700 disabled:opacity-60 transition-colors cursor-pointer"
+          >
+            {verifyingPin ? 'Memverifikasi...' : 'Masuk ke Dashboard'}
+          </button>
+
+          <p className="text-[11px] text-center text-slate-400 flex items-center justify-center gap-1">
+            <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
+            Dilindungi Cloudflare Worker Access Gate & Rate Limiter
+          </p>
+        </form>
+      </div>
+    );
+  }
+
+  const hasAnyCrawlerKey =
+    serverStatus.hasServerSerperKey ||
+    serverStatus.hasServerGoogleKey ||
+    Boolean(settings.serperApiKey) ||
+    Boolean(settings.googlePlacesApiKey);
 
   return (
     <div className="min-h-dvh flex bg-[#F4F7FB]">
@@ -265,15 +400,15 @@ export function App() {
             <div className="hidden sm:flex items-center gap-2 rounded-full bg-blue-50 border border-blue-100 px-3 py-1">
               <span
                 className={`h-2 w-2 rounded-full ${
-                  settings.googlePlacesApiKey || settings.serperApiKey
-                    ? 'bg-emerald-500'
-                    : 'bg-amber-500'
+                  hasAnyCrawlerKey ? 'bg-emerald-500' : 'bg-amber-500'
                 }`}
               />
               <span className="text-xs font-semibold text-blue-900">
-                {settings.googlePlacesApiKey || settings.serperApiKey
-                  ? 'Live Crawler Aktif'
-                  : 'Isi API Key di Pengaturan'}
+                {serverStatus.hasServerSerperKey
+                  ? 'Serper API Aman (Server)'
+                  : hasAnyCrawlerKey
+                    ? 'Live Crawler Aktif'
+                    : 'Isi API Key di Pengaturan'}
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -352,6 +487,7 @@ export function App() {
             <CrawlerView
               existingLeads={leads}
               settings={settings}
+              accessCode={accessCode}
               onSaveLeads={handleSaveNewLeads}
               onOpenManualModal={() => setAddModalOpen(true)}
             />
@@ -393,6 +529,8 @@ export function App() {
               team={team}
               templates={templates}
               settings={settings}
+              serverProtected={serverStatus.protected}
+              hasServerSerperKey={serverStatus.hasServerSerperKey}
               onAddMember={(m) => setTeam((prev) => [...prev, m])}
               onRemoveMember={(id) => setTeam((prev) => prev.filter((m) => m.id !== id))}
               onAddTemplate={(t) => setTemplates((prev) => [...prev, t])}

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { KeyRound, Plus, RotateCcw, Save, Settings, Trash2, Users } from 'lucide-react';
+import { KeyRound, Plus, RotateCcw, Save, Settings, ShieldCheck, Trash2, Users } from 'lucide-react';
 import type { AppSettings, MessageTemplate, TeamMember, TeamRole } from '../types';
 import { ROLE_META } from '../utils/helpers';
 
@@ -7,6 +7,8 @@ interface SettingsViewProps {
   team: TeamMember[];
   templates: MessageTemplate[];
   settings: AppSettings;
+  serverProtected: boolean;
+  hasServerSerperKey: boolean;
   onAddMember: (member: TeamMember) => void;
   onRemoveMember: (id: string) => void;
   onAddTemplate: (tpl: MessageTemplate) => void;
@@ -19,6 +21,8 @@ export function SettingsView({
   team,
   templates,
   settings,
+  serverProtected,
+  hasServerSerperKey,
   onAddMember,
   onRemoveMember,
   onAddTemplate,
@@ -115,9 +119,33 @@ export function SettingsView({
         onSubmit={handleSaveApi}
         className="rounded-2xl bg-white p-6 border border-slate-200/80 shadow-xs space-y-4"
       >
-        <div className="flex items-center gap-2">
-          <KeyRound className="h-5 w-5 text-blue-600" />
-          <h3 className="text-base font-bold text-slate-900">Konfigurasi Live Crawler API</h3>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <KeyRound className="h-5 w-5 text-blue-600" />
+            <h3 className="text-base font-bold text-slate-900">Konfigurasi Live Crawler API & Keamanan</h3>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                hasServerSerperKey
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-amber-50 text-amber-700 border border-amber-200'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {hasServerSerperKey ? 'SERPER_API_KEY Aman di Server' : 'SERPER_API_KEY Belum di Server Secret'}
+            </span>
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                serverProtected
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-slate-100 text-slate-600 border border-slate-200'
+              }`}
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {serverProtected ? 'Proteksi Kode Akses Aktif' : 'Kode Akses Belum Aktif'}
+            </span>
+          </div>
         </div>
         <p className="text-xs text-slate-500">
           Masukkan salah satu API Key di bawah (atau simpan sebagai Cloudflare Worker Secret) untuk mengaktifkan crawling data real-time dari Google Maps, Instagram, dan Direktori Kuliner.
